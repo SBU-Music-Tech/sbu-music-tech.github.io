@@ -4,27 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>sbu music tech</title>
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <style>
     body {
       max-width: 640px;
-      margin: 4rem auto;
+      margin: 1.5rem auto;
       padding: 0 1.5rem;
       color: #222;
       background: #fff;
-      font: 16px/1.1 Georgia, serif;
+      font: 16px/1.3 Georgia, serif;
     }
     h1, h2 { font-size: 1rem; font-weight: normal; }
-    h1 { margin-bottom: 2rem; }
-    section { margin-top: 3rem; }
+    h1, h2 { font-style: italic; }
+    h1 { margin-bottom: 1rem; }
+    .heading-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    .description { text-align: center; }
+    .contact { text-align: center; }
+    .contact ul { padding-left: 0; list-style: none; }
+    section { margin-top: 2rem; }
     ul { padding-left: 1.25rem; }
     a { color: inherit; text-underline-offset: 3px; }
     a:hover { color: #666; }
     .logo img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
-    #projects { max-width: 430px; }
     #ribbon { overflow: clip; }
     #track, .covers { display: flex; }
-    #track { width: 84%; width: round(down, 84%, 2px); padding: 5px 0; }
+    #track { width: 100%; padding: 5px 0; }
     .covers { width: 100%; flex: none; justify-content: space-around; }
     .covers a { width: 23%; aspect-ratio: 1.45; min-width: 0; }
 
@@ -34,7 +38,7 @@
     @keyframes conveyor { to { transform: translateX(-100%); } }
     @media (prefers-reduced-motion: no-preference) {
       #ribbon:not(:focus-within) { mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent); }
-      #track:not(:has(:focus-visible)) { width: 168%; width: round(down, 168%, 4px); animation: conveyor 36s linear infinite; }
+      #track:not(:has(:focus-visible)) { width: 200%; animation: conveyor 36s linear infinite; }
       #track:not(:has(:focus-visible)) .covers[aria-hidden] { display: flex; }
     }
   </style>
@@ -42,28 +46,18 @@
 
 <body>
   <picture class="logo">
-    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="chrome-3d.webp">
-    <img src="chrome-3d.png" width="228" height="114" alt="SBU Music Tech">
+    <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="webp/chrome-3d.webp">
+    <img src="images/chrome-3d.png" width="228" height="114" alt="SBU Music Tech">
   </picture>
-  <h1>music tech club @ sbu</h1>
-  <p>website in the works. probably in the upcoming few weeks we'll have more info here</p>
+  <div class="heading-row">
+    <h1>music tech club @ sbu</h1>
+    <a href="/calendar/">calendar</a>
+  </div>
+  <p class="description">we are a collective of engineers and musicians @ sbu, with motives of building and playing experimental music hardware and software</p>
 
-  <!--
-  to add links
-    <ul>
-      <li><a href="https://example.com/project">project name</a> — a short description</li>
-    </ul>
-   
-  <section>
-    <h2>meetings</h2>
-    <p>meeting details coming soon</p>
-  </section>
-  
-  -->
-
-  <section>
+  <section class="contact">
     <h2>contact</h2>
-    <p>email: sbumusictech@gmail.com or quenstall101@gmail.com for inquiries :)</p>
+    <p>sbumusictech@gmail.com</p>
     <ul>
       <li><a href="https://www.instagram.com/sbu.musictech?cnvx=dgfzetm4bmr1nzlq"> instagram</a></li>
     </ul>
@@ -76,21 +70,18 @@
   </section>
 
   <section id="projects" aria-labelledby="projects-title">
-    <h2 id="projects-title">projects</h2>
+    <h2 id="projects-title">student projects</h2>
     <div id="ribbon">
       <div id="track">
         <div class="covers">
           <a href="https://www.linkedin.com/in/aydancowan/details/projects/" target="_blank" rel="noopener noreferrer" title="PCB design — Aydan Cowan">
-            <img src="pcb-render.webp" alt="Aydan Cowan’s PCB render — view projects on LinkedIn">
+            <img src="webp/pcb-render.webp" alt="Aydan Cowan’s PCB render — view projects on LinkedIn">
           </a>
           <a href="https://www.linkedin.com/in/aydancowan/details/projects/" target="_blank" rel="noopener noreferrer" title="PCB prototype — Aydan Cowan">
-            <img src="pcb-prototype.webp" alt="Aydan Cowan’s wired PCB prototype — view projects on LinkedIn">
-          </a>
-          <a href="https://www.instagram.com/reel/Dg_GG_XPg3T/" target="_blank" rel="noopener noreferrer" title="Studio setup — SBU Music Tech">
-            <img src="reel.webp" alt="Watch the club’s studio setup on Instagram">
+            <img src="webp/pcb-prototype.webp" alt="Aydan Cowan’s wired PCB prototype — view projects on LinkedIn">
           </a>
           <a href="https://github.com/quentinstallworth/daisy-digital-synth" target="_blank" rel="noopener noreferrer" title="Daisy Digital Synth — Quentin">
-            <img src="daisy-synth.webp" alt="Quentin’s Daisy Digital Synth — view on GitHub">
+            <img src="webp/daisy-synth.webp" alt="Quentin’s Daisy Digital Synth — view on GitHub">
           </a>
         </div>
       </div>
@@ -98,7 +89,7 @@
   </section>
   <script>
     const track = document.getElementById('track');
-    // Repeat the same strip beyond the viewport to hide the loop boundary.
+    // repeat the same strip beyond the viewport to hide the loop boundary
     for (let i = 0; i < 2; i++) {
       const copy = track.firstElementChild.cloneNode(true);
       copy.setAttribute('aria-hidden', 'true');

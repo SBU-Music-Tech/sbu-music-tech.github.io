@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>calendar — sbu music tech</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <style>
+    body {
+      max-width: 900px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+      color: #222;
+      background: #fff;
+      font: 16px/1.4 Georgia, serif;
+    }
+    h1, h2 { font-size: 1rem; font-weight: normal; }
+    h1 { margin-bottom: 2rem; }
+    a { color: inherit; text-underline-offset: 3px; }
+    a:hover, button:hover { color: #666; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 220px); gap: 4rem; margin-top: 3rem; align-items: start; }
+    .calendar-heading { display: flex; align-items: center; justify-content: space-between; }
+    .calendar-heading h2 { margin: 0; }
+    button { border: 0; padding: .5rem; background: none; color: inherit; font: inherit; cursor: pointer; }
+    table { width: 100%; margin-top: 1rem; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: .5rem .25rem; text-align: center; font-weight: normal; }
+    th { color: #666; }
+    td { height: 2rem; }
+    [aria-current="date"] { text-decoration: underline; text-underline-offset: 4px; }
+    .events { border: 1px solid #222; padding: 1rem; min-height: 16rem; }
+    .events h2 { margin: 0 0 1rem; }
+    #empty-events { color: #aaa; font-size: .85rem; text-align: center; margin: auto 0; }
+    .events ol { list-style: none; margin: 0; padding: 0; }
+    .events li + li { border-top: 1px solid #ddd; margin-top: .75rem; padding-top: .75rem; }
+    .events time { display: block; color: #666; }
+    .events {
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 600px) { .layout { grid-template-columns: 1fr; gap: 2rem; } }
+  </style>
+</head>
+<body>
+  <h1></h1>
+  <p><a href="/">← home</a></p>
+  <div class="layout">
+  <div>
+  <div class="calendar-heading">
+    <button type="button" id="previous" aria-label="Previous month">←</button>
+    <h2 id="month" aria-live="polite"></h2>
+    <button type="button" id="next" aria-label="Next month">→</button>
+  </div>
+  <table aria-labelledby="month">
+    <thead><tr><th scope="col">sun</th><th scope="col">mon</th><th scope="col">tue</th><th scope="col">wed</th><th scope="col">thu</th><th scope="col">fri</th><th scope="col">sat</th></tr></thead>
+    <tbody id="days"></tbody>
+  </table>
+  </div>
+  <section class="events" aria-labelledby="events-heading">
+    <h2 id="events-heading">upcoming events</h2>
+    <p id="empty-events">no upcoming events planned ¯\_(ツ)_/¯</p>
+    <ol id="event-list"></ol>
+  </section>
+  </div>
+  <noscript>please enable javascript to view the calendar</noscript>
+  <script>
+    const today = new Date();
+    let displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const month = document.getElementById('month');
+    const days = document.getElementById('days');
+    // Add events here using local dates in YYYY-MM-DD format.
+    // Example: { date: '2027-04-12', title: 'music tech meetup' }
+    const events = [];
+
+    function renderEvents() {
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const upcoming = events.map(event => {
+        const [year, month, day] = event.date.split('-').map(Number);
+        return { ...event, localDate: new Date(year, month - 1, day) };
+      }).filter(event => event.localDate >= startOfToday)
+        .sort((a, b) => a.localDate - b.localDate);
+      const list = document.getElementById('event-list');
+      document.getElementById('empty-events').hidden = upcoming.length > 0;
+      list.replaceChildren();
+      upcoming.forEach(event => {
+        const item = document.createElement('li');
+        const date = document.createElement('time');
+        date.dateTime = event.date;
+        date.textContent = event.localDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).toLowerCase();
+        const title = document.createElement('span');
+        title.textContent = event.title;
+        item.append(date, title);
+        list.appendChild(item);
+      });
+    }
+
+    function renderCalendar() {
+      const year = displayedMonth.getFullYear();
+      const monthIndex = displayedMonth.getMonth();
+      const firstDay = new Date(year, monthIndex, 1).getDay();
+      const lastDate = new Date(year, monthIndex + 1, 0).getDate();
+      month.textContent = displayedMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toLowerCase();
+      days.replaceChildren();
+      for (let offset = 0; offset < firstDay + lastDate; offset += 7) {
+        const row = document.createElement('tr');
+        for (let column = 0; column < 7; column++) {
+          const cell = document.createElement('td');
+          const date = offset + column - firstDay + 1;
+          if (date > 0 && date <= lastDate) {
+            cell.textContent = date;
+            if (year === today.getFullYear() && monthIndex === today.getMonth() && date === today.getDate()) {
+              cell.setAttribute('aria-current', 'date');
+            }
+          }
+          row.appendChild(cell);
+        }
+        days.appendChild(row);
+      }
+    }
+    document.getElementById('previous').addEventListener('click', () => {
+      displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() - 1, 1);
+      renderCalendar();
+    });
+    document.getElementById('next').addEventListener('click', () => {
+      displayedMonth = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth() + 1, 1);
+      renderCalendar();
+    });
+    renderCalendar();
+    renderEvents();
+  </script>
+
+  <h2></h2>
+  <p> <br><br><br>meetings, meetups, basically anything that we will host will be viewed here</p>
+</body>
+</html>
