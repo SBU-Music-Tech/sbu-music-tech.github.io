@@ -28,6 +28,7 @@
     .logo img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
     #ribbon { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent); }
     #ribbon::-webkit-scrollbar { display: none; }
+    @media (pointer: fine) { #ribbon { cursor: grab; } #ribbon.dragging { cursor: grabbing; user-select: none; } }
     #track, .covers { display: flex; }
     #track { --cover-width: clamp(140px, 46vw, 294px); width: max-content; min-width: 100%; padding: 5px 0; gap: 1rem; }
     .covers { flex: none; width: calc(var(--project-count, 3) * (var(--cover-width) + 1rem) - 1rem); gap: 1rem; }
@@ -113,14 +114,49 @@
       let lastScroll = 0;
       let lastMomentumFrame = 0;
       let pointerDown = false;
+      let mouseStart = null;
+      let lastMouseX = 0;
+      let lastMouseTime = 0;
+      let didDrag = false;
       function wrapPosition(value) {
         const width = loopWidth();
         return width + ((value - width) % width + width) % width;
       }
       const pause = () => { lastInteraction = performance.now(); };
-      ribbon.addEventListener('pointerdown', () => { pointerDown = true; velocity = 0; pause(); });
-      window.addEventListener('pointerup', () => { pointerDown = false; });
-      window.addEventListener('pointercancel', () => { pointerDown = false; });
+      ribbon.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        pointerDown = true;
+        velocity = 0;
+        pause();
+        if (event.pointerType === 'mouse') {
+          mouseStart = lastMouseX = event.clientX;
+          lastMouseTime = performance.now();
+          didDrag = false;
+        }
+      });
+      window.addEventListener('pointermove', event => {
+        if (!pointerDown || mouseStart === null || event.pointerType !== 'mouse') return;
+        if (!didDrag && Math.abs(event.clientX - mouseStart) < 5) return;
+        didDrag = true;
+        ribbon.classList.add('dragging');
+        const now = performance.now();
+        const delta = lastMouseX - event.clientX;
+        const measured = Math.max(-1, Math.min(1, delta / Math.max(now - lastMouseTime, 16)));
+        velocity = velocity * 0.65 + measured * 0.35;
+        position = wrapPosition(position + delta);
+        ribbon.scrollLeft = position;
+        expectedScroll = ribbon.scrollLeft;
+        lastMouseX = event.clientX;
+        lastMouseTime = lastScroll = lastMomentumFrame = now;
+        pause();
+      });
+      const releasePointer = () => { pointerDown = false; mouseStart = null; ribbon.classList.remove('dragging'); };
+      window.addEventListener('pointerup', releasePointer);
+      window.addEventListener('pointercancel', releasePointer);
+      ribbon.addEventListener('dragstart', event => event.preventDefault());
+      ribbon.addEventListener('click', event => {
+        if (didDrag) { event.preventDefault(); event.stopPropagation(); didDrag = false; }
+      }, true);
       ribbon.addEventListener('wheel', pause, { passive: true });
       ribbon.addEventListener('keydown', pause);
       ribbon.addEventListener('scroll', () => {
