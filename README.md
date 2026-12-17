@@ -11,4 +11,4 @@ manage student projects from the repository root:
 
 archived pages and a copy of the showcase image are stored in `archive/`. original images are kept in place because they may be shared. python 3 and make are required
 
-each project has `about-project.txt` and `about-creator.txt` files in its `projects/<page-name>/` folder. after editing them, run `make sync` to update the pages. use `make edit` to show or hide the text; syncing preserves that setting.
+each project has `about-project.txt` and `about-creator.txt` files in its `projects/<page-name>/` folder. after editing them, run `make sync` to update the pages. use `make edit` to show or hide the text; syncing preserves that setting

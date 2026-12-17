@@ -11,11 +11,12 @@ from project_helpers import ROOT, PAGE, entry
 
 def main():
     title = input('Project title: ').strip()
+    creator = input('Creator name: ').strip()
     slug = input('Page name (lowercase letters, numbers, hyphens): ').strip()
     image = input('Image path (relative to repository root): ').strip()
     alt = input('Image description: ').strip()
     external = input('External project URL: ').strip()
-    if not all((title, slug, image, alt, external)):
+    if not all((title, creator, slug, image, alt, external)):
         raise ValueError('All fields are required.')
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
         raise ValueError('Page name must use lowercase letters, numbers and single hyphens.')
@@ -42,11 +43,14 @@ def main():
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{safe(title)} — sbu music tech</title>
   <link rel="icon" href="../../images/favicon.png">
-  <link rel="stylesheet" href="../project.css">
+  <link rel="stylesheet" href="../project.css?v=4">
 </head>
 <body>
   <p><a href="../../">← home</a></p>
-  <h1 hidden>{safe(title)}</h1>
+  <div class="project-heading">
+    <h1>{safe(title)}</h1>
+    <p class="creator-name">{safe(creator)}</p>
+  </div>
   <img class="project-image" src="../../{safe(quote(image, safe='/'))}" alt="{safe(alt)}">
 {link}  <section hidden><h2>about the project</h2><p></p></section>
   <section hidden><h2>about the creator</h2><p></p></section>

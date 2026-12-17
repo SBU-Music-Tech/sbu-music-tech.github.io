@@ -59,7 +59,7 @@ def visibility(content, visible):
     headings = list(re.finditer(r'<h1(?:\s+hidden)?>(.*?)</h1>', content, re.DOTALL))
     if len(headings) != 1:
         raise ValueError('Could not uniquely find the project heading. No changes were saved.')
-    content = re.sub(r'<h1(?:\s+hidden)?>(.*?)</h1>', lambda m: '<h1' + ('' if visible else ' hidden') + '>' + m.group(1) + '</h1>', content, count=1, flags=re.DOTALL)
+    content = re.sub(r'<h1(?:\s+hidden)?>(.*?)</h1>', lambda m: '<h1>' + m.group(1) + '</h1>', content, count=1, flags=re.DOTALL)
     for name in ('about the project', 'about the creator'):
         content = section_pattern(name).sub(lambda m: m.group(1) + ('' if visible else ' hidden') + m.group(3) + m.group(4) + m.group(5), content, count=1)
     return content
@@ -84,7 +84,7 @@ def main(project=None):
     section(content, 'about the project')
     section(content, 'about the creator')
     while True:
-        print('\n1. Edit about the project\n2. Edit about the creator\n3. Creator photo\n4. Show page text\n5. Hide page text (unfinished page)\n6. Save')
+        print('\n1. Edit about the project\n2. Edit about the creator\n3. Creator photo\n4. Show page text\n5. Hide page text (unfinished page)\n6. Save\n7. Creator name')
         choice = input('> ').strip()
         if choice == '1':
             content = edit_text(content, 'about the project')
@@ -97,7 +97,7 @@ def main(project=None):
             print('Page text will be visible.')
         elif choice == '5':
             content = visibility(content, False)
-            print('Page text will be hidden; the image and project link remain.')
+            print('Descriptions will be hidden; the title and creator name remain.')
         elif choice == '6':
             for name, filename in TEXT_FILES.items():
                 text = html.unescape(section(content, name).group(4))
@@ -105,8 +105,15 @@ def main(project=None):
             page.write_text(content, encoding='utf-8')
             print(f'Saved {url}index.html.')
             return
+        elif choice == '7':
+            names = list(re.finditer(r'<p class="creator-name">(.*?)</p>', content, re.DOTALL))
+            if len(names) != 1:
+                raise ValueError('Could not uniquely find the creator name.')
+            value = input(f'Creator name [{html.unescape(names[0].group(1))}]: ').strip()
+            if value:
+                content = content[:names[0].start(1)] + html.escape(value) + content[names[0].end(1):]
         else:
-            print('Choose a number from 1 to 6.')
+            print('Choose a number from 1 to 7.')
 
 
 if __name__ == '__main__':

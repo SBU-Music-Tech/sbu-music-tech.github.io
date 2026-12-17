@@ -26,21 +26,15 @@
     a { color: inherit; text-underline-offset: 3px; }
     a:hover { color: #666; }
     .logo img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
-    #ribbon { overflow: clip; }
+    #ribbon { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent); }
+    #ribbon::-webkit-scrollbar { display: none; }
     #track, .covers { display: flex; }
-    #track { width: 100%; padding: 5px 0; }
-    .covers { width: 100%; flex: none; justify-content: space-around; }
-    .covers a { width: 23%; aspect-ratio: 1.45; min-width: 0; }
+    #track { --cover-width: clamp(140px, 46vw, 294px); width: max-content; min-width: 100%; padding: 5px 0; gap: 1rem; }
+    .covers { flex: none; width: calc(var(--project-count, 3) * (var(--cover-width) + 1rem) - 1rem); gap: 1rem; }
+    .covers a { flex: 0 0 var(--cover-width); aspect-ratio: 1.45; }
 
     .covers img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .covers a[href]:is(:hover, :focus-visible) { outline: 1px solid; outline-offset: 3px; }
-    .covers[aria-hidden] { display: none; }
-    @keyframes conveyor { to { transform: translateX(-100%); } }
-    @media (prefers-reduced-motion: no-preference) {
-      #ribbon:not(:focus-within) { mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent); }
-      #track:not(:has(:focus-visible)) { width: 200%; animation: conveyor 36s linear infinite; }
-      #track:not(:has(:focus-visible)) .covers[aria-hidden] { display: flex; }
-    }
   </style>
 </head>
 
@@ -53,7 +47,7 @@
     <h1>music tech club @ sbu</h1>
     <a href="/calendar/">calendar</a>
   </div>
-  <p class="description">we are a collective of engineers and musicians @ sbu, with motives of building and playing experimental music hardware and software</p>
+  <p class="description">we are a collective of engineers and musicians, with motives of building and playing experimental music hardware and software</p>
 
   <section class="contact">
    <h2></h2>
@@ -71,7 +65,7 @@
 
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">student projects</h2>
-    <div id="ribbon">
+    <div id="ribbon" tabindex="0" aria-label="Student projects; scroll horizontally">
       <div id="track">
         <div class="covers">
           <a href="projects/pcb-design/" title="PCB design — Aydan Cowan">
@@ -96,12 +90,75 @@
       [shuffledProjects[i], shuffledProjects[j]] = [shuffledProjects[j], shuffledProjects[i]];
     }
     projects.replaceChildren(...shuffledProjects);
-    // repeat the same strip beyond the viewport to hide the loop boundary
-    for (let i = 0; i < 2; i++) {
-      const copy = track.firstElementChild.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      for (const link of copy.children) link.tabIndex = -1;
-      track.append(copy);
+    track.style.setProperty('--project-count', projects.children.length);
+    const ribbon = document.getElementById('ribbon');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (projects.children.length) {
+      // Repeat enough content to cover wide screens and allow continuous scrolling.
+      const copies = Math.max(3, Math.ceil(ribbon.clientWidth / projects.offsetWidth) + 2);
+      for (let i = 0; i < copies; i++) {
+        const copy = projects.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        for (const link of copy.children) link.tabIndex = -1;
+        track.append(copy);
+      }
+      track.prepend(track.lastElementChild);
+      let lastInteraction = performance.now();
+      let lastFrame = performance.now();
+      const loopWidth = () => projects.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap);
+      let position = loopWidth();
+      ribbon.scrollLeft = position;
+      let expectedScroll = ribbon.scrollLeft;
+      let velocity = 0;
+      let lastScroll = 0;
+      let lastMomentumFrame = 0;
+      let pointerDown = false;
+      function wrapPosition(value) {
+        const width = loopWidth();
+        return width + ((value - width) % width + width) % width;
+      }
+      const pause = () => { lastInteraction = performance.now(); };
+      ribbon.addEventListener('pointerdown', () => { pointerDown = true; velocity = 0; pause(); });
+      window.addEventListener('pointerup', () => { pointerDown = false; });
+      window.addEventListener('pointercancel', () => { pointerDown = false; });
+      ribbon.addEventListener('wheel', pause, { passive: true });
+      ribbon.addEventListener('keydown', pause);
+      ribbon.addEventListener('scroll', () => {
+        if (Math.abs(ribbon.scrollLeft - expectedScroll) > 1) {
+          const now = performance.now();
+          const delta = ribbon.scrollLeft - expectedScroll;
+          if (lastScroll && now - lastScroll < 150) {
+            const measured = Math.max(-1, Math.min(1, delta / Math.max(now - lastScroll, 16)));
+            velocity = velocity * 0.65 + measured * 0.35;
+          }
+          lastScroll = now;
+          lastMomentumFrame = now;
+          position = wrapPosition(ribbon.scrollLeft);
+          ribbon.scrollLeft = position;
+          expectedScroll = ribbon.scrollLeft;
+          pause();
+        }
+      }, { passive: true });
+      function animate(now) {
+        const elapsed = Math.min(now - lastFrame, 50);
+        lastFrame = now;
+        if (!reducedMotion.matches && !pointerDown && !projects.matches(':has(a:focus-visible)') && now - lastScroll >= 16 && Math.abs(velocity) > 0.01) {
+          const momentumElapsed = Math.min(now - lastMomentumFrame, 50);
+          lastMomentumFrame = now;
+          position = wrapPosition(position + velocity * momentumElapsed);
+          velocity *= Math.exp(-momentumElapsed / 500);
+          lastInteraction = now;
+          ribbon.scrollLeft = position;
+          expectedScroll = ribbon.scrollLeft;
+        } else if (!reducedMotion.matches && !pointerDown && !projects.matches(':has(a:focus-visible)') && now - lastInteraction >= 1000) {
+          velocity = 0;
+          position = wrapPosition(position + elapsed * 0.025);
+          ribbon.scrollLeft = position;
+          expectedScroll = ribbon.scrollLeft;
+        }
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
     }
   </script>
 </body>
