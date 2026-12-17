@@ -1,0 +1,1 @@
+Digital DIY synthesizer built from dissasembled components from a Casio SA-76 keyboard. For now using a rev7 Daise Seed microcontroller running the STM32, thinking of transitioning to a raspberry pi to expand the project.

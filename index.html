@@ -45,7 +45,7 @@
 </head>
 
 <body>
-  <a href="eboard/index.html" aria-label="meet the e-board"><picture class="logo">
+  <a href="eboard/" aria-label="meet the e-board"><picture class="logo">
     <source media="(prefers-reduced-motion: no-preference)" type="image/webp" srcset="webp/chrome-3d.webp">
     <img src="images/chrome-3d.png" width="228" height="114" alt="SBU Music Tech">
   </picture></a>
@@ -74,13 +74,13 @@
     <div id="ribbon">
       <div id="track">
         <div class="covers">
-          <a href="https://www.linkedin.com/in/aydancowan/details/projects/" target="_blank" rel="noopener noreferrer" title="PCB design — Aydan Cowan">
+          <a href="projects/pcb-design/" title="PCB design — Aydan Cowan">
             <img src="webp/pcb-render.webp" alt="Aydan Cowan’s PCB render — view projects on LinkedIn">
           </a>
-          <a href="https://www.linkedin.com/in/aydancowan/details/projects/" target="_blank" rel="noopener noreferrer" title="PCB prototype — Aydan Cowan">
+          <a href="projects/pcb-prototype/" title="PCB prototype — Aydan Cowan">
             <img src="webp/pcb-prototype.webp" alt="Aydan Cowan’s wired PCB prototype — view projects on LinkedIn">
           </a>
-          <a href="https://github.com/quentinstallworth/daisy-digital-synth" target="_blank" rel="noopener noreferrer" title="Daisy Digital Synth — Quentin">
+          <a href="projects/daisy-digital-synth/" title="Daisy Digital Synth — Quentin">
             <img src="webp/daisy-synth.webp" alt="Quentin’s Daisy Digital Synth — view on GitHub">
           </a>
         </div>
@@ -89,6 +89,13 @@
   </section>
   <script>
     const track = document.getElementById('track');
+    const projects = track.firstElementChild;
+    const shuffledProjects = Array.from(projects.children);
+    for (let i = shuffledProjects.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledProjects[i], shuffledProjects[j]] = [shuffledProjects[j], shuffledProjects[i]];
+    }
+    projects.replaceChildren(...shuffledProjects);
     // repeat the same strip beyond the viewport to hide the loop boundary
     for (let i = 0; i < 2; i++) {
       const copy = track.firstElementChild.cloneNode(true);
