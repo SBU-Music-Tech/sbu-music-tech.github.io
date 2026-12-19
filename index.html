@@ -69,11 +69,11 @@
     <div id="ribbon" tabindex="0" aria-label="Student projects; scroll horizontally">
       <div id="track">
         <div class="covers">
-          <a href="projects/pcb-design/" title="PCB design — Aydan Cowan">
-            <img src="webp/pcb-render.webp" alt="Aydan Cowan’s PCB render — view projects on LinkedIn">
+          <a href="projects/pcb-design/" title="Sairo — Aydan Cowan">
+            <img src="webp/pcb-render.webp" alt="Aydan Cowan’s Sairo PCB render — view on GitHub">
           </a>
-          <a href="projects/pcb-prototype/" title="PCB prototype — Aydan Cowan">
-            <img src="webp/pcb-prototype.webp" alt="Aydan Cowan’s wired PCB prototype — view projects on LinkedIn">
+          <a href="projects/pcb-prototype/" title="Multi-FX pedal — Aydan Cowan">
+            <img src="webp/pcb-prototype.webp" alt="Aydan Cowan’s wired Multi-FX pedal — view projects on LinkedIn">
           </a>
           <a href="projects/daisy-digital-synth/" title="Daisy Digital Synth — Quentin">
             <img src="webp/daisy-synth.webp" alt="Quentin’s Daisy Digital Synth — view on GitHub">
@@ -85,6 +85,19 @@
   <script>
     const track = document.getElementById('track');
     const projects = track.firstElementChild;
+    // Keep local paths for the project editor, then link these covers directly before cloning.
+    const repositories = new Map([
+      ['projects/pcb-design/', 'https://github.com/aycow/sairo-embedded-audio'],
+      ['projects/pcb-prototype/', 'https://github.com/aycow/Multi-Fx-Bass-Pedal-Godot-Display']
+    ]);
+    for (const link of projects.children) {
+      const repo = repositories.get(link.getAttribute('href'));
+      if (repo) {
+        link.href = repo;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+    }
     const shuffledProjects = Array.from(projects.children);
     for (let i = shuffledProjects.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
