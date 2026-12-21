@@ -1,0 +1,1 @@
+The Teensy synth is a 12-voice touch-controlled audio synthesizer based on the Teensy 4.0. Utilizing the Teensy Audio Library it has adjustable volume, envelope, effects, and octave.
