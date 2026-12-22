@@ -52,6 +52,24 @@ def edit_text(content, name):
     return content[:match.start(4)] + html.escape(value) + content[match.end(4):]
 
 
+def edit_project_link(content):
+    matches = list(re.finditer(r'<p><a href="([^"]*)">view the project ↗</a></p>', content))
+    if len(matches) > 1:
+        raise ValueError('Could not uniquely find the project link.')
+    current = html.unescape(matches[0].group(1)) if matches else ''
+    value = input(f'External project URL [{current or "none"}]: ').strip()
+    if not value:
+        return content
+    if not value.startswith(('https://', 'http://')):
+        raise ValueError('External URL must start with https:// or http://.')
+    link = f'<p><a href="{html.escape(value, quote=True)}">view the project ↗</a></p>'
+    if matches:
+        match = matches[0]
+        return content[:match.start()] + link + content[match.end():]
+    match = section(content, 'about the project')
+    return content[:match.start()] + link + '\n  ' + content[match.start():]
+
+
 def visibility(content, visible):
     # Validate the complete expected structure before changing anything.
     for name in ('about the project', 'about the creator'):
@@ -84,7 +102,7 @@ def main(project=None):
     section(content, 'about the project')
     section(content, 'about the creator')
     while True:
-        print('\n1. Edit about the project\n2. Edit about the creator\n3. Creator photo\n4. Show page text\n5. Hide page text (unfinished page)\n6. Save\n7. Creator name')
+        print('\n1. Edit about the project\n2. Edit about the creator\n3. Creator photo\n4. Show page text\n5. Hide page text (unfinished page)\n6. Save\n7. Creator name\n8. Project link')
         choice = input('> ').strip()
         if choice == '1':
             content = edit_text(content, 'about the project')
@@ -112,8 +130,10 @@ def main(project=None):
             value = input(f'Creator name [{html.unescape(names[0].group(1))}]: ').strip()
             if value:
                 content = content[:names[0].start(1)] + html.escape(value) + content[names[0].end(1):]
+        elif choice == '8':
+            content = edit_project_link(content)
         else:
-            print('Choose a number from 1 to 7.')
+            print('Choose a number from 1 to 8.')
 
 
 if __name__ == '__main__':
