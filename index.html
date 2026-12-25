@@ -18,6 +18,7 @@
     h1, h2 { font-style: italic; }
     h1 { margin-bottom: 1rem; }
     .heading-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    .heading-row nav { display: flex; gap: 1rem; }
     .description { text-align: center; }
     .contact { text-align: center; }
     .contact ul { padding-left: 0; list-style: none; }
@@ -46,7 +47,10 @@
   </picture></a>
   <div class="heading-row">
     <h1>music tech club @ sbu</h1>
-    <a href="/calendar/">calendar</a>
+    <nav aria-label="Main navigation">
+      <a href="/calendar/">calendar</a>
+      <a href="/additional/">additional</a>
+    </nav>
   </div>
   <p class="description">we are a collective of engineers and musicians, with motives of building and playing experimental music hardware and software</p>
 

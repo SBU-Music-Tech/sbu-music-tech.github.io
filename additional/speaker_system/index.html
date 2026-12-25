@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>speaker system — sbu music tech</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <style>
+    body { margin: 1.5rem; color: #222; background: #fff; font: 16px/1.4 Georgia, serif; }
+    img { display: block; max-width: 100%; height: auto; }
+    #circuit-info { max-width: 746px; }
+    .heading-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+    h1 { margin: 0; font-size: 1rem; font-weight: normal; }
+  </style>
+</head>
+<body>
+  <p><a href="/additional/">← back</a></p>
+  <img src="../../images/audio_schematic.jpg" alt="Speaker system audio schematic">
+  <section id="circuit-info">
+    <div class="heading-row">
+      <h1>speaker system</h1>
+      <a href="https://www.instagram.com/p/DhW_cpbCKu9/">instagram post</a>
+    </div>
+    <p>Here is a two-channel audio amplifier circuit! Each channel uses an LM386 amplifier IC to drive its own speaker. AOL and AOR label the left and right audio input signals, and R1 and R2 are 10 kΩ potentiometers in the input networks. These potentiometers adjust the volume per-speaker, so you can manually adjust if you ever need to. When Quentin plays games he likes to boost the volume of the rear speakers ;)</p>
+    <p>Each amplifier output passes through a 470 µF capacitor (C6 or C9) before reaching the speaker. These capacitors block the amplifier&#x27;s DC output bias while passing the audio signal. A separate 10 Ω resistor and 0.1 µF capacitor network connects each output to ground to help stabilize the amplifier at high frequencies.</p>
+    <p>C7 and C8 are 10 µF capacitors connected to the LM386 bypass pins to help reduce noise. In the reel Quentin forgot to add these. C12 and C13 are 0.1 µF supply decoupling capacitors. Pins 1 and 8 are left unconnected, which gives the LM386 its default voltage gain of 20.</p>
+    <p>Quentin's Note: Was a little lazy so I reused a circuit I've had for another project, the reason why the capacitor and resistor enumeration is a little weird!</p>
+  </section>
+</body>
+</html>
